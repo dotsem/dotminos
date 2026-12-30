@@ -19,14 +19,14 @@ Never use the name "Pips", NYT artwork, NYT copy or NYT puzzles anywhere in the 
 - A domino covers two adjacent cells and may span two regions. Each half counts only for the region it lies in.
 - Every cell belongs to exactly one region, and every region has exactly one rule:
 
-| Rule | Satisfied when |
-|---|---|
-| `sum n` | pips add up to exactly n |
-| `less n` | pips add up to less than n |
-| `greater n` | pips add up to more than n |
-| `equal` | all pips are the same (2+ cells) |
-| `notEqual` | all pips differ (2+ cells) |
-| `free` | always |
+| Rule        | Satisfied when                   |
+| ----------- | -------------------------------- |
+| `sum n`     | pips add up to exactly n         |
+| `less n`    | pips add up to less than n       |
+| `greater n` | pips add up to more than n       |
+| `equal`     | all pips are the same (2+ cells) |
+| `notEqual`  | all pips differ (2+ cells)       |
+| `free`      | always                           |
 
 - The game is won when all dominoes are placed and every rule holds. Validate the rules, never compare with the stored solution.
 
