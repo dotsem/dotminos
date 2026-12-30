@@ -42,6 +42,10 @@ export default defineConfig(
 		rules: { 'max-lines': ['error', 300] }
 	},
 	{
+		files: ['src/lib/engine/**/*.ts', '**/*.test.ts', 'tests/**/*.ts'],
+		linterOptions: { noInlineConfig: true }
+	},
+	{
 		files: ['src/lib/engine/**/*.ts'],
 		ignores: ['**/*.test.ts'],
 		rules: {
