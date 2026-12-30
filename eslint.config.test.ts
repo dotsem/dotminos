@@ -80,6 +80,14 @@ describe('test discipline', () => {
 	});
 });
 
+test.each(['src/lib/engine/solver.ts', 'src/lib/engine/solver.test.ts', 'tests/page.e2e.ts'])(
+	'ignores disable comments in %s',
+	async (file) => {
+		const code = '/* eslint-disable */\nexport const value: any = 1;';
+		expect(await rulesBrokenBy(code, file)).toContain('@typescript-eslint/no-explicit-any');
+	}
+);
+
 test('rejects files over 300 lines', async () => {
 	const lines = (count: number) => '// line\n'.repeat(count - 1) + '// line';
 	expect(await rulesBrokenBy(lines(301), 'src/lib/big.ts')).toContain('max-lines');
