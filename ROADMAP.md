@@ -9,17 +9,17 @@ Out of scope: backend, accounts, sync between devices, daily puzzle, leaderboard
 
 ## Steps at a glance
 
-| Step | What | Built by | Needs |
-|---|---|---|---|
-| 1 | Setup: Svelte boilerplate, CI, config | Owner with a local agent | - |
-| 2 | Coming soon page and CD | Owner with a local agent | 1 |
-| 3a | Rules and solver | Jonesy | 2 |
-| 3b | Generator | Jonesy | 3a |
-| - | **Owner plays printed puzzles** | Owner | 3b |
-| 4 | Theme and small UI library | Peely | 2, can run alongside 3 |
-| 5a | Playable board | Jonesy | 4 and the owner's approval of 3b |
-| 5b | Menu, difficulty, saving, timer | Jonesy | 5a |
-| 6 | Offline, installable, polish | Either | 5b |
+| Step | What                                  | Built by                 | Needs                            |
+| ---- | ------------------------------------- | ------------------------ | -------------------------------- |
+| 1    | Setup: Svelte boilerplate, CI, config | Owner with a local agent | -                                |
+| 2    | Coming soon page and CD               | Owner with a local agent | 1                                |
+| 3a   | Rules and solver                      | Jonesy                   | 2                                |
+| 3b   | Generator                             | Jonesy                   | 3a                               |
+| -    | **Owner plays printed puzzles**       | Owner                    | 3b                               |
+| 4    | Theme and small UI library            | Peely                    | 2, can run alongside 3           |
+| 5a   | Playable board                        | Jonesy                   | 4 and the owner's approval of 3b |
+| 5b   | Menu, difficulty, saving, timer       | Jonesy                   | 5a                               |
+| 6    | Offline, installable, polish          | Either                   | 5b                               |
 
 ## Step 1: setup
 
@@ -128,9 +128,9 @@ Done when:
 
 ## Known risks
 
-| Risk | Handled in |
-|---|---|
+| Risk                                                 | Handled in                                                                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Unique hard puzzles are too rare or too slow to find | Step 3b. Make rules stricter, then shrink boards. If neither works, ask the owner before dropping uniqueness |
-| Puzzles are correct but not fun | The owner's play test after step 3b |
-| Drag conflicts with scrolling on a phone | Step 5a, WebKit and phone profiles plus the real phone |
-| An update leaves a stale cached app | Cache rules in step 2, update notice in step 6 |
+| Puzzles are correct but not fun                      | The owner's play test after step 3b                                                                          |
+| Drag conflicts with scrolling on a phone             | Step 5a, WebKit and phone profiles plus the real phone                                                       |
+| An update leaves a stale cached app                  | Cache rules in step 2, update notice in step 6                                                               |
