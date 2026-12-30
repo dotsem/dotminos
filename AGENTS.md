@@ -80,6 +80,6 @@ tests/               E2E tests and their fixtures
 - E2E tests grow with every step. They use fixed puzzle IDs and get the solution by importing the solver. No retries to hide flakiness, no fixed waits.
 - E2E projects: desktop Chromium, desktop WebKit, one Android and one iPhone profile. Offline tests run in Chromium only.
 - E2E tests import `test` from `tests/fixtures.ts`, which fails on console errors, uncaught exceptions and failed requests.
-- ESLint enforces engine purity, the ban on skipped and focused tests, and the file length. `eslint.config.test.ts` proves those rules work. Never disable them inline.
+- ESLint enforces engine purity, the ban on skipped and focused tests, and the file length. `eslint.config.test.ts` proves those rules work. Disable comments have no effect in the engine and in tests.
 - Coverage threshold for `src/lib/engine/`: 90% lines and branches, enforced by Vitest.
 - Max 300 lines per file.
