@@ -8,9 +8,23 @@ Never use the name "Pips", NYT artwork, NYT copy or NYT puzzles anywhere in the 
 - `ROADMAP.md` holds the steps. One step is one branch and one PR, without a separate spec.
 - The agent that didn't build the step reviews the PR. Only the owner approves and merges.
 - Make technical choices yourself when `ROADMAP.md` and this file leave them open, and list them in the PR.
-- Every PR says in plain language what the owner can try and how, which tests were run, and whether any existing test was changed and why.
+- Every PR body follows `.github/pull_request_template.md`, with every section filled in. `gh pr create --body` and other tools skip the template, so copy it yourself.
+- Before a PR is opened or updated, `just verify` passes and its result is in the PR. If CI fails anyway, fix the cause before asking for a review.
+- Anything visible gets desktop and phone screenshots in the PR, taken and checked with the `screenshots` skill in `.agents/skills/`.
+- The reviewer checks out the branch, runs `just verify`, tries the "Try it" section and compares the screenshots with the running app. Reading the diff alone is not a review.
 - The server agents (Jonesy and Peely) never change `.github/`, `CODEOWNERS`, the deploy files or repo settings. If a step needs that, they say so in the PR and leave it to the owner. A local agent only does so when the owner asks.
 - New ideas go in the PR description, not in the code.
+
+## Commands
+
+- `nix develop` (or direnv) gives Node, pnpm, `just` and working browsers. Run a single command with `nix develop -c just verify`.
+- `just install` once per clone, it also installs the git hooks. `just` lists everything else.
+- While working, run only what the change touches: `just test src/lib/engine`, `just e2e --project=iphone`.
+- `just verify` runs everything CI requires.
+- Port 4173 taken by another agent: set `E2E_PORT`. Never turn on `reuseExistingServer`, it can test someone else's build.
+- A failed E2E test leaves a trace and a screenshot in `test-results/`. Read those before changing code.
+- Hooks: a commit formats, lints and scans for secrets, a push also type checks and runs the unit tests. Never bypass them with `--no-verify`.
+- `@playwright/test` and `pnpm` match the versions in `flake.lock`. Bump them together.
 
 ## Game rules
 
@@ -40,6 +54,7 @@ src/lib/worker/      thin Web Worker around the generator
 src/lib/state/       runes classes, collaborators injected through the constructor
 src/lib/components/  UI, data through props
 src/routes/          pages
+tests/               E2E tests and their fixtures
 ```
 
 ### Puzzles are reproducible
@@ -64,5 +79,7 @@ src/routes/          pages
 - Unit tests: Vitest, `*.test.ts` next to the source. E2E: Playwright, `*.e2e.ts`, against the production build.
 - E2E tests grow with every step. They use fixed puzzle IDs and get the solution by importing the solver. No retries to hide flakiness, no fixed waits.
 - E2E projects: desktop Chromium, desktop WebKit, one Android and one iPhone profile. Offline tests run in Chromium only.
+- E2E tests import `test` from `tests/fixtures.ts`, which fails on console errors, uncaught exceptions and failed requests.
+- ESLint enforces engine purity, the ban on skipped and focused tests, and the file length. `eslint.config.test.ts` proves those rules work. Never disable them inline.
 - Coverage threshold for `src/lib/engine/`: 90% lines and branches, enforced by Vitest.
 - Max 300 lines per file.
