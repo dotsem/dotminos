@@ -1,0 +1,44 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 4 * * 4' # Thursdays at 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# timeout-minutes is not allowed on jobs that call a reusable workflow, the called jobs set their own
+jobs:
+  trivy:
+    name: Trivy
+    uses: dotactions/security/.github/workflows/trivy-audit.yml@1b234222a036c8b042ecb740085145b07475dc37 # v0.4.0
+    permissions: &permissions
+      contents: read
+      pull-requests: write
+      issues: write
+    with:
+      severity: 'CRITICAL,HIGH'
+      manage-issue: &manage-issue ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+
+  semgrep:
+    name: Semgrep
+    uses: dotactions/security/.github/workflows/semgrep.yml@1b234222a036c8b042ecb740085145b07475dc37 # v0.4.0
+    permissions: *permissions
+    with:
+      config: p/default p/typescript
+      manage-issue: *manage-issue
+
+  zizmor:
+    name: Zizmor
+    uses: dotactions/security/.github/workflows/zizmor.yml@1b234222a036c8b042ecb740085145b07475dc37 # v0.4.0
+    permissions: *permissions
+    with:
+      manage-issue: *manage-issue
