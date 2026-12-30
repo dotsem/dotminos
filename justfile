@@ -1,3 +1,5 @@
+shots := 'pnpm exec playwright test -c .agents/skills/screenshots/playwright.config.ts'
+
 # List available recipes
 default:
     @just --list
@@ -49,7 +51,11 @@ e2e *args:
 
 # Screenshot pages into .screenshots, e.g. just screenshot / /play
 screenshot *paths='/':
-    SCREENSHOT_PATHS='{{ paths }}' pnpm exec playwright test -c .agents/skills/screenshots/playwright.config.ts
+    SCREENSHOT_PATHS='{{ paths }}' {{ shots }} pages.shot
+
+# Run a throwaway shot of a specific state, e.g. just screenshot-state .screenshots/menu.shot.ts
+screenshot-state file:
+    {{ shots }} {{ file }}
 
 # Run everything CI requires, in the same order
 verify: lint fmt-check check coverage e2e

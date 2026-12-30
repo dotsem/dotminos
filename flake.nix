@@ -22,6 +22,7 @@
             pkgs.pnpm
             pkgs.just
             pkgs.lefthook
+            pkgs.gh
             pkgs.gitleaks
             pkgs.actionlint
             pkgs.zizmor
