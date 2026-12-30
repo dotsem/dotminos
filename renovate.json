@@ -1,0 +1,11 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["github>dotactions/renovate-config"],
+	"packageRules": [
+		{
+			"description": "The nix shell ships both, so package.json only moves together with flake.lock",
+			"matchPackageNames": ["@playwright/test", "pnpm"],
+			"dependencyDashboardApproval": true
+		}
+	]
+}
