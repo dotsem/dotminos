@@ -1,0 +1,28 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: gitleaks
+      skip:
+        - run: '! command -v gitleaks >/dev/null 2>&1'
+      run: gitleaks protect --verbose --staged
+
+    - name: web
+      glob: '*.{js,ts,svelte,json,css,html,md,yml,yaml}'
+      group:
+        parallel: false
+        jobs:
+          - name: format
+            run: pnpm exec prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: lint
+            run: just lint
+
+# why: a failing test is committed before its implementation exists, so nothing
+# that needs the code to be complete may block a commit
+pre-push:
+  parallel: true
+  jobs:
+    - name: check
+      run: just check
+    - name: unit
+      run: just test
