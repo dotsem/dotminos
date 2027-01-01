@@ -82,7 +82,7 @@ Done when:
 
 - Start with two or three mockups for the owner to choose from, based on the owner's examples. Build only the chosen one.
 - Tokens for colour, type, spacing and radius, in light and dark. Region colours stay distinguishable for colour-blind players and never look like NYT's.
-- Components: button, dialog, domino. Anything else is built in the step that needs it.
+- Components: button and dialog in `src/lib/components/ui/`, domino in `src/routes/play/`. Anything else is built in the step that needs it.
 
 Done when:
 
@@ -91,7 +91,7 @@ Done when:
 
 ## Step 5a: playable board
 
-- Board, tray, drag, rotate, keyboard control, region feedback, win state. Generation runs in the worker, with loading and error states.
+- Board, tray, drag, rotate, keyboard control, region feedback, win state. Generation runs in the page's Web Worker, with loading and error states.
 - Pointer events, not HTML5 drag-and-drop. Drag to place, tap to rotate, drag off the board to return to the tray.
 - Everything is also possible by keyboard. State is never shown by colour alone.
 - A region is marked wrong only once all its cells are filled.
