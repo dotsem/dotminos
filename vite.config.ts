@@ -28,8 +28,9 @@ export default defineConfig({
 		coverage: {
 			provider: 'v8',
 			reporter: ['text', 'lcov'],
-			include: ['src/lib/**/*.ts'],
-			exclude: ['**/*.test.ts', '**/*.d.ts'],
+			include: ['src/lib/**/*.ts', 'src/routes/**/*.ts'],
+			// why: a worker entry only runs inside a Worker, which Node doesn't have
+			exclude: ['**/*.test.ts', '**/*.d.ts', 'src/routes/**/*.worker.ts'],
 			thresholds: { 'src/lib/engine/**/*.ts': { lines: 90, branches: 90 } }
 		}
 	}
