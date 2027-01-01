@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import path from 'node:path';
-import { test } from '../../../tests/fixtures';
+import { test } from '../../../e2e/fixtures';
 
 const outputDir = path.resolve(import.meta.dirname, '../../../.screenshots');
 

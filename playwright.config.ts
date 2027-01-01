@@ -6,7 +6,7 @@ const port = Number(process.env.E2E_PORT ?? 4173);
 const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
-	testDir: 'tests',
+	testDir: 'e2e',
 	testMatch: '**/*.e2e.ts',
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,

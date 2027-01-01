@@ -54,7 +54,7 @@ src/lib/worker/      thin Web Worker around the generator
 src/lib/state/       runes classes, collaborators injected through the constructor
 src/lib/components/  UI, data through props
 src/routes/          pages
-tests/               E2E tests and their fixtures
+e2e/                 E2E tests and their fixtures
 ```
 
 ### Puzzles are reproducible
@@ -79,7 +79,7 @@ tests/               E2E tests and their fixtures
 - Unit tests: Vitest, `*.test.ts` next to the source. E2E: Playwright, `*.e2e.ts`, against the production build.
 - E2E tests grow with every step. They use fixed puzzle IDs and get the solution by importing the solver. No retries to hide flakiness, no fixed waits.
 - E2E projects: desktop Chromium, desktop WebKit, one Android and one iPhone profile. Offline tests run in Chromium only.
-- E2E tests import `test` from `tests/fixtures.ts`, which fails on console errors, uncaught exceptions and failed requests.
+- E2E tests import `test` from `e2e/fixtures.ts`, which fails on console errors, uncaught exceptions and failed requests.
 - ESLint enforces engine purity, the ban on skipped and focused tests, and the file length. `eslint.config.test.ts` proves those rules work. Disable comments have no effect in the engine and in tests.
 - Coverage threshold for `src/lib/engine/`: 90% lines and branches, enforced by Vitest.
 - Max 300 lines per file.
