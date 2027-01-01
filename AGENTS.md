@@ -49,13 +49,25 @@ Never use the name "Pips", NYT artwork, NYT copy or NYT puzzles anywhere in the 
 - SvelteKit 3, Svelte 5 runes, TypeScript strict, Tailwind 4, `adapter-static`, pnpm, `just`, lefthook. The app lives in the repo root.
 
 ```text
-src/lib/engine/      pure TypeScript: no Svelte, DOM, Date or Math.random
-src/lib/worker/      thin Web Worker around the generator
-src/lib/state/       runes classes, collaborators injected through the constructor
-src/lib/components/  UI, data through props
-src/routes/          pages
-e2e/                 E2E tests and their fixtures
+src/
+  lib/                shared code only
+    engine/           pure TypeScript: no Svelte, DOM, Date or Math.random
+      generator/      imported from outside through its index.ts only
+    components/ui/    general elements such as button and dialog, data through props
+    state/            state used by more than one page, such as settings and saved stats
+  routes/
+    +page.svelte
+    play/             a page with its own components, state and worker next to it
+e2e/                  E2E tests and their fixtures
 ```
+
+- Feature first: components and state live next to their page and move to `src/lib` only when a second page needs them.
+- A page never imports from another page's folder, so pages can change or disappear on their own.
+- `components/ui` never imports from the engine, state or routes. An element that knows the game belongs to a page.
+- The engine is the exception to feature first: always in `src/lib`, and it imports only from itself. Tests, workers and scripts run it without a page.
+- State is a runes class in a `*.svelte.ts` file, with collaborators injected through the constructor.
+- The Web Worker is a thin wrapper next to the page that uses it (`play/generator.worker.ts`). All generator logic is in `engine/generator`, where unit tests reach it.
+- No `types/` or `logic/` folders: types live next to the code that owns them, logic is engine when pure and state otherwise.
 
 ### Puzzles are reproducible
 
@@ -73,13 +85,13 @@ e2e/                 E2E tests and their fixtures
 
 ## Quality rules
 
-- Test first for everything in `engine/` and `state/`: write the test, show it fails for the right reason, commit it, then implement.
+- Test first for everything in `engine/` and every `*.svelte.ts` state file, wherever it lives: write the test, show it fails for the right reason, commit it, then implement.
 - A bug fix starts with a failing regression test.
 - Never loosen, skip or delete a test to get to green. If a test is wrong, stop and report why.
 - Unit tests: Vitest, `*.test.ts` next to the source. E2E: Playwright, `*.e2e.ts`, against the production build.
 - E2E tests grow with every step. They use fixed puzzle IDs and get the solution by importing the solver. No retries to hide flakiness, no fixed waits.
 - E2E projects: desktop Chromium, desktop WebKit, one Android and one iPhone profile. Offline tests run in Chromium only.
 - E2E tests import `test` from `e2e/fixtures.ts`, which fails on console errors, uncaught exceptions and failed requests.
-- ESLint enforces engine purity, the ban on skipped and focused tests, and the file length. `eslint.config.test.ts` proves those rules work. Disable comments have no effect in the engine and in tests.
-- Coverage threshold for `src/lib/engine/`: 90% lines and branches, enforced by Vitest.
+- ESLint enforces engine purity, the import boundaries between folders, the ban on skipped and focused tests, and the file length. `eslint.config.test.ts` proves those rules work. Disable comments have no effect in the engine and in tests.
+- Coverage is measured for `src/lib` and `src/routes`. Vitest enforces 90% lines and branches for `src/lib/engine/`.
 - Max 300 lines per file.

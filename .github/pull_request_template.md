@@ -17,7 +17,7 @@
 <!-- Paste the result of `just verify`. Name anything you couldn't run and why. -->
 
 - New tests and what they would catch:
-- Red commit of the test-first work (`engine/`, `state/`, bug fixes):
+- Red commit of the test-first work (`engine/`, `*.svelte.ts` state, bug fixes):
 - Existing tests changed or removed, and why:
 
 ## Choices
