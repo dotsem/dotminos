@@ -1,6 +1,8 @@
 .svelte-kit
 build
 coverage
+src/lib/paraglide
+project.inlang/cache
 node_modules
 playwright-report
 test-results
