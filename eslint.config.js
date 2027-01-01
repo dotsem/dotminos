@@ -42,7 +42,7 @@ export default defineConfig(
 		rules: { 'max-lines': ['error', 300] }
 	},
 	{
-		files: ['src/lib/engine/**/*.ts', '**/*.test.ts', 'tests/**/*.ts'],
+		files: ['src/lib/engine/**/*.ts', '**/*.test.ts', 'e2e/**/*.ts'],
 		linterOptions: { noInlineConfig: true }
 	},
 	{
@@ -92,7 +92,7 @@ export default defineConfig(
 	},
 	{
 		...playwright.configs['flat/recommended'],
-		files: ['tests/**/*.ts'],
+		files: ['e2e/**/*.ts'],
 		rules: {
 			...playwright.configs['flat/recommended'].rules,
 			'playwright/expect-expect': 'error',
@@ -101,7 +101,7 @@ export default defineConfig(
 		}
 	},
 	{
-		files: ['tests/**/*.e2e.ts'],
+		files: ['e2e/**/*.e2e.ts'],
 		rules: {
 			'no-restricted-imports': [
 				'error',

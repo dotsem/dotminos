@@ -4,5 +4,5 @@
 		"sourceMap": true,
 		"strict": true
 	},
-	"include": ["src", "tests", ".agents/skills", "*.ts"]
+	"include": ["src", "e2e", ".agents/skills", "*.ts"]
 }

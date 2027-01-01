@@ -71,16 +71,16 @@ describe('test discipline', () => {
 		],
 		['tests without assertions', "test('x', async () => {});", 'playwright/expect-expect']
 	])('rejects %s in e2e tests', async (_name, body, rule) => {
-		expect(await rulesBrokenBy(playwright(body), 'tests/page.e2e.ts')).toContain(rule);
+		expect(await rulesBrokenBy(playwright(body), 'e2e/page.e2e.ts')).toContain(rule);
 	});
 
 	test('rejects e2e tests that bypass the shared fixtures', async () => {
 		const code = "import { test } from '@playwright/test';\nexport { test };";
-		expect(await rulesBrokenBy(code, 'tests/page.e2e.ts')).toContain('no-restricted-imports');
+		expect(await rulesBrokenBy(code, 'e2e/page.e2e.ts')).toContain('no-restricted-imports');
 	});
 });
 
-test.each(['src/lib/engine/solver.ts', 'src/lib/engine/solver.test.ts', 'tests/page.e2e.ts'])(
+test.each(['src/lib/engine/solver.ts', 'src/lib/engine/solver.test.ts', 'e2e/page.e2e.ts'])(
 	'ignores disable comments in %s',
 	async (file) => {
 		const code = '/* eslint-disable */\nexport const value: any = 1;';
