@@ -13,6 +13,34 @@ const impureGlobals = [...Object.keys(globals.browser), 'Date', 'globalThis', 'p
 	(name) => name !== 'structuredClone'
 );
 
+const engineOnly = {
+	regex:
+		'^(svelte|\\$app|\\$env|node:|#lib$|#lib/(?!engine/))|^(\\.\\./)+(state|components|routes)(/|$)',
+	message: 'The engine only imports from the engine.'
+};
+const generatorIndexOnly = {
+	regex: '^[#.].*/generator/(?!index(\\.[jt]s)?$)',
+	message: 'Import the generator through its index.'
+};
+const noGameInUi = {
+	regex: '^(#lib/|(\\./)?\\.\\./)(.*/)?(engine|state|routes)(/|$)',
+	message: 'General UI elements know nothing about the game: pass this in as a prop.'
+};
+const noOtherPage = {
+	// a path that climbs out of a folder and down into another one, unless that is src/lib
+	regex: '^(\\./)?(\\.\\./)+(?!\\.\\./|lib/)[^/]+/|/routes/',
+	message: "Pages don't import from each other: move shared code to src/lib."
+};
+const noPageFromRoot = {
+	regex: '^\\./[^/]+/',
+	message: noOtherPage.message
+};
+
+// why: a later block replaces this rule instead of adding to it, so every block lists all its patterns
+const restrictImports = (patterns, paths = []) => ({
+	'no-restricted-imports': ['error', { paths, patterns }]
+});
+
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
 	js.configs.recommended,
@@ -46,6 +74,32 @@ export default defineConfig(
 		linterOptions: { noInlineConfig: true }
 	},
 	{
+		ignores: ['src/lib/engine/generator/**'],
+		rules: restrictImports([generatorIndexOnly])
+	},
+	{
+		files: ['src/lib/components/ui/**'],
+		rules: restrictImports([noGameInUi])
+	},
+	{
+		files: ['src/routes/**'],
+		rules: restrictImports([generatorIndexOnly, noOtherPage])
+	},
+	{
+		files: ['src/routes/*'],
+		rules: restrictImports([generatorIndexOnly, noOtherPage, noPageFromRoot])
+	},
+	{
+		files: ['src/lib/engine/**/*.ts'],
+		ignores: ['**/*.test.ts', 'src/lib/engine/generator/**'],
+		rules: restrictImports([engineOnly, generatorIndexOnly])
+	},
+	{
+		files: ['src/lib/engine/generator/**/*.ts'],
+		ignores: ['**/*.test.ts'],
+		rules: restrictImports([engineOnly])
+	},
+	{
 		files: ['src/lib/engine/**/*.ts'],
 		ignores: ['**/*.test.ts'],
 		rules: {
@@ -59,21 +113,6 @@ export default defineConfig(
 			'no-restricted-properties': [
 				'error',
 				{ object: 'Math', property: 'random', message: 'Use the seeded RNG argument.' }
-			],
-			'no-restricted-imports': [
-				'error',
-				{
-					patterns: [
-						{
-							regex: '^(svelte|\\$app|\\$env|node:|#lib$|#lib/(?!engine/))',
-							message: 'The engine only imports from the engine.'
-						},
-						{
-							regex: '^(\\.\\./)+(state|worker|components|routes)(/|$)',
-							message: 'The engine only imports from the engine.'
-						}
-					]
-				}
 			]
 		}
 	},
@@ -102,15 +141,15 @@ export default defineConfig(
 	},
 	{
 		files: ['e2e/**/*.e2e.ts'],
-		rules: {
-			'no-restricted-imports': [
-				'error',
+		rules: restrictImports(
+			[generatorIndexOnly],
+			[
 				{
 					name: '@playwright/test',
 					importNames: ['test'],
 					message: 'Import test from ./fixtures, it fails on browser errors.'
 				}
 			]
-		}
+		)
 	}
 );
