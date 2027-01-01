@@ -20,7 +20,7 @@ Never use the name "Pips", NYT artwork, NYT copy or NYT puzzles anywhere in the 
 - `nix develop` (or direnv) gives Node, pnpm, `just` and working browsers. Run a single command with `nix develop -c just verify`.
 - `just install` once per clone, it also installs the git hooks. `just` lists everything else.
 - While working, run only what the change touches: `just test src/lib/engine`, `just e2e --project=iphone`.
-- `just verify` runs everything CI requires.
+- `just verify` runs everything CI requires, except the container tests. Those need Docker: `just e2e-container`.
 - Port 4173 taken by another agent: set `E2E_PORT`. Never turn on `reuseExistingServer`, it can test someone else's build.
 - A failed E2E test leaves a trace and a screenshot in `test-results/`. Read those before changing code.
 - Hooks: a commit formats, lints and scans for secrets, a push also type checks and runs the unit tests. Never bypass them with `--no-verify`.
