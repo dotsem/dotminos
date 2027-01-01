@@ -26,14 +26,14 @@ Out of scope: backend, accounts, sync between devices, daily puzzle, leaderboard
 - App with one page and all tooling. Copy config from `world-wide-bulb/web` and adapt it: `package.json` scripts, `vite.config.ts` (it holds the adapter config, there is no `svelte.config.js`), ESLint, Prettier, `pnpm-workspace.yaml` (keep `minimumReleaseAge`), `justfile`. Drop everything related to Go, Shiki and the API.
 - Use the Playwright `projects` in GoStrategy's `code/frontend/playwright.config.ts` as the multi-browser example.
 - `renovate.json` extending `github>dotactions/renovate-config`.
-- `ci.yml`: lint, format and type check; unit tests with coverage; build; E2E. `dotactions/node` only has the `setup` and `build` actions, so these jobs are written here, modelled on `frontend-ci.yml` in world-wide-bulb.
+- `ci.yml`: lint, format and type check; unit tests with coverage; E2E against the production build. Calls the reusable `ci.yml` from `dotactions/node`.
 - `security.yml`: Trivy, Semgrep (`p/default p/typescript`) and zizmor from `dotactions/security`. Findings are reported and don't fail the PR.
 - Every job sets `timeout-minutes`, every checkout sets `persist-credentials: false`, every action is pinned to a release SHA.
 
 Done when:
 
 - One unit test and one E2E test run in CI, and a deliberately broken test turns the PR red.
-- The owner has added the lint, unit, build and E2E checks to the `main - PR` ruleset.
+- The owner has added the `Node / Lint`, `Node / Unit tests` and `Node / E2E` checks to the `main - PR` ruleset.
 
 ## Step 2: coming soon and CD
 
