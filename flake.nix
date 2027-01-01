@@ -18,7 +18,7 @@
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShellNoCC {
           packages = [
-            pkgs.nodejs_22
+            pkgs.nodejs_26
             pkgs.pnpm
             pkgs.just
             pkgs.lefthook
