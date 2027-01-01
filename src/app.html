@@ -5,9 +5,15 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
+		<!-- why: link previews and crawlers read these without running JavaScript, so they stay English -->
+		<title>dotminos</title>
+		<meta name="description" content="Unlimited domino puzzles for desktop and phone." />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="dotminos" />
+		<meta property="og:description" content="Unlimited domino puzzles for desktop and phone." />
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<div style="display: contents">%sveltekit.body%</div>
+		<div class="contents">%sveltekit.body%</div>
 	</body>
 </html>
