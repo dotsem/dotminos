@@ -1,69 +1,90 @@
+set minimum-version := '1.56.0'
+
 shots := 'pnpm exec playwright test -c .agents/skills/screenshots/playwright.config.ts'
 
-# List available recipes
-default:
+[default]
+[private]
+list:
     @just --list
 
 # Install dependencies and git hooks
+[group('setup')]
 install:
     pnpm install
     lefthook install
 
+# Audit dependencies
+[group('setup')]
+audit:
+    pnpm audit --audit-level high
+
 # Run the development server
+[group('dev')]
 dev:
     pnpm dev
 
 # Build the static site
+[group('dev')]
 build:
     pnpm build
 
-# Format all code
-fmt:
-    pnpm format
-
-# Check formatting
-fmt-check:
-    pnpm format:check
-
-# Lint all code
-lint:
-    pnpm lint
-
-# Lint and apply automatic fixes
-lint-fix:
-    pnpm lint --fix
-
-# Run type checks
-check:
-    pnpm check
-
-# Run unit tests, e.g. just test src/lib/engine
-test *args:
-    pnpm test:unit {{ args }}
-
-# Run unit tests with coverage and the engine threshold
-coverage:
-    pnpm test:coverage
-
-# Run end-to-end tests against the production build, e.g. just e2e --project=iphone
-e2e *args:
-    pnpm test:e2e {{ args }}
-
 # Screenshot pages into .screenshots, e.g. just screenshot / /play
+[group('dev')]
 screenshot *paths='/':
     SCREENSHOT_PATHS='{{ paths }}' {{ shots }} pages.shot
 
 # Run a throwaway shot of a specific state, e.g. just screenshot-state .screenshots/menu.shot.ts
+[group('dev')]
 screenshot-state file:
     {{ shots }} {{ file }}
 
-# Run everything CI requires, in the same order
-verify: lint fmt-check check coverage e2e
+# Format all code
+[group('quality')]
+fmt:
+    pnpm format
 
-# Install Playwright browsers outside the nix shell
-playwright-install *browsers='chromium webkit':
-    pnpm exec playwright install --with-deps {{ browsers }}
+# Check formatting
+[group('quality')]
+fmt-check:
+    pnpm format:check
 
-# Audit dependencies
-audit:
-    pnpm audit --audit-level high
+# Lint all code
+[group('quality')]
+lint:
+    pnpm lint
+
+# Lint and apply automatic fixes
+[group('quality')]
+lint-fix:
+    pnpm lint --fix
+
+# Run type checks
+[group('quality')]
+check:
+    pnpm check
+
+# Lint, check formatting and check types; one failure doesn't hide the others
+[group('quality')]
+[parallel]
+static: lint fmt-check check
+
+# Run everything CI requires
+[group('quality')]
+verify: static coverage e2e
+
+# Run unit tests, e.g. just test -t "rejects Date"
+[group('test')]
+[positional-arguments]
+test *args:
+    pnpm test:unit "$@"
+
+# Run unit tests with coverage and the engine threshold
+[group('test')]
+coverage:
+    pnpm test:coverage
+
+# Run end-to-end tests against the production build, e.g. just e2e --project=iphone
+[group('test')]
+[positional-arguments]
+e2e *args:
+    pnpm test:e2e "$@"
