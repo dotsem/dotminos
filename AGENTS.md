@@ -71,6 +71,23 @@ tests/               E2E tests and their fixtures
 - Only files under `/_app/immutable/` are cached long term. HTML, the service worker and the manifest are always revalidated, otherwise installed apps get stuck on an old version.
 - Every merge to `main` goes live. The owner's approval of the PR is the release approval.
 
+## Translations
+
+- Paraglide compiles `messages/en.json` (base) and `messages/nl.json` into `src/lib/paraglide/`. Dev, build, tests and `just check` do this themselves. Never edit or commit the generated folder.
+- No hardcoded text a user can see or hear: that includes `aria-label`, `title`, `alt` and the page description. The name "dotminos" is a brand name and stays as it is.
+- Add, change or remove a message in both languages in the same change. A missing translation silently shows English, only `messages.test.ts` catches it.
+- Keys are flat `snake_case`, `<place>_<purpose>`, like `menu_new_puzzle`. Name what the text is for, not what it says, so the key survives a rewrite.
+- Use placeholders and plural variants, never glue sentences together: word order differs per language.
+- Call messages by name, `m.menu_new_puzzle()`. `m[key]()` puts every message in the bundle.
+- The engine returns data and codes, never sentences. The UI maps each code to a message.
+- The language never goes in the URL: a shared link would force the sender's language on someone else. The saved choice wins, then the browser language, then English.
+- Paraglide also saves the language it detects on the first visit. After that, only the language switch changes it.
+- Changing the language uses `setLocale()` with its default page reload. Texts don't update without one.
+- Pages that show messages render in the browser only (`ssr = false` in the root layout). Prerendered HTML is English and would flash before the right language appears.
+- The root layout sets `<html lang>` from `getLocale()`, otherwise screen readers pronounce Dutch as English.
+- No server hooks, middleware or `reroute`: those exist for a language in the URL or on a server.
+- E2E tests select by role and run in English by default. A test for another language sets Playwright's `locale` itself.
+
 ## Quality rules
 
 - Test first for everything in `engine/` and `state/`: write the test, show it fails for the right reason, commit it, then implement.

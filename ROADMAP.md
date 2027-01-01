@@ -38,6 +38,7 @@ Done when:
 ## Step 2: coming soon and CD
 
 - Coming soon page: name, one line of text, works on a phone.
+- Show that line through Paraglide, following Translations in `AGENTS.md`: `ssr = false` and `<html lang>` in the root layout.
 - `Dockerfile` and `nginx.conf` based on GoStrategy's frontend, with the cache rules from `AGENTS.md` and a strict Content Security Policy. `docker-compose.yaml` and the deploy workflow based on world-wide-bulb.
 - The deploy job runs in a `production` environment that only `main` can use. Host, user, path and keys live in its variables and secrets.
 - Changes in `nix-config`, in a separate PR there: a deploy key in `lib/keys.nix`, that key and a free port on `retail-row`, a virtual host on `battle-bus`, and entries in the Homepage and Gatus config of `lobby`.
@@ -48,6 +49,7 @@ Done when:
 - A merge to `main` puts a visible change on `https://dotminos.dotsem.be`, and it opens on the owner's phone.
 - A container that doesn't start fails the deploy job.
 - An E2E check against the container confirms the cache headers.
+- E2E shows Dutch text and `<html lang="nl">` in a Dutch browser, and English in an English and a French one.
 
 ## Step 3a: rules and solver
 
@@ -106,11 +108,13 @@ Done when:
 ## Step 5b: menu and saving
 
 - Difficulty choice, new puzzle, shareable link, timer that can be hidden, resume after reload, solved count and best time per difficulty, reset. Stored data has a version and is validated when read.
+- Language switch between English and Dutch. Each language is listed by its own name.
 
 Done when:
 
 - E2E reloads halfway through and continues, and opens a shared link to the same puzzle.
 - Corrupt or unavailable storage gives a fresh game, not a crash.
+- E2E switches language: the choice survives a reload, wins over the browser language, leaves the URL alone and keeps the running game.
 
 ## Step 6: refinement
 
