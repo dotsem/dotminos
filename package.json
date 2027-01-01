@@ -3,7 +3,7 @@
 	"private": true,
 	"packageManager": "pnpm@12.9.0",
 	"engines": {
-		"node": ">=22.17"
+		"node": ">=26"
 	},
 	"version": "0.0.1",
 	"type": "module",
@@ -27,7 +27,7 @@
 		"@sveltejs/kit": "^3.5.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/vite": "^4.3.5",
-		"@types/node": "^22.0.0",
+		"@types/node": "^26.0.0",
 		"@vitest/coverage-v8": "^5.1.2",
 		"eslint": "^10.16.0",
 		"eslint-config-prettier": "^10.2.0",
