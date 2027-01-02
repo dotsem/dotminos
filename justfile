@@ -93,5 +93,5 @@ e2e *args:
 [group('test')]
 e2e-container: build
     docker build -t ghcr.io/dotsem/dotminos:local .
-    TAG=local docker compose up -d --wait --wait-timeout 60
+    IMAGE=ghcr.io/dotsem/dotminos:local docker compose up -d --wait --wait-timeout 60
     pnpm test:container

@@ -1,6 +1,8 @@
+name: dotminos
+
 services:
   web:
-    image: ghcr.io/dotsem/dotminos:${TAG:?}
+    image: ${IMAGE:-ghcr.io/dotsem/dotminos:latest}
     container_name: dotminos
     restart: unless-stopped
     read_only: true

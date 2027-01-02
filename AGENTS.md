@@ -81,7 +81,8 @@ e2e/                  E2E tests and their fixtures
 
 - Static files in an `nginx-unprivileged` container: GitHub Actions, image on GHCR, Tailscale and SSH to `retail-row`, proxied by `battle-bus`.
 - Only files under `/_app/immutable/` are cached long term. HTML, the service worker and the manifest are always revalidated, otherwise installed apps get stuck on an old version.
-- CI builds the image once, runs the E2E tests against it through `docker-compose.yaml`, and on `main` deploys that same image. If it doesn't become healthy, the job puts the previous version back and fails.
+- CI builds the image once, runs the E2E tests against it through `docker-compose.yaml`, and on `main` deploys that same image. If it doesn't become healthy, `scripts/deploy.sh` puts the previous version back and the job fails.
+- `retail-row` runs `scripts/deploy.sh` and `docker-compose.yaml` as root from a commit pinned in the owner's `nix-config`. A change to either only goes live after the owner moves that pin, so say so in the PR.
 - The Content Security Policy has no `unsafe-inline`: its directives are in `vite.config.ts`, `frame-ancestors` is in `nginx.conf`. A violation is a console error, so every E2E test catches it. Use Svelte's `style:` directive, a `style` attribute is blocked.
 - Every merge to `main` goes live. The owner's approval of the PR is the release approval.
 

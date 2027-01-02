@@ -49,10 +49,7 @@ jobs:
         run: docker build --pull -t "$IMAGE" .
 
       - name: Start it with the deploy script
-        run: |
-          mkdir -p "$RUNNER_TEMP/deploy"
-          cp docker-compose.yaml scripts/deploy.sh "$RUNNER_TEMP/deploy/"
-          "$RUNNER_TEMP/deploy/deploy.sh" "$GITHUB_SHA" 2000
+        run: PORT=2000 scripts/deploy.sh "$IMAGE" "$RUNNER_TEMP/state"
 
       - id: playwright
         uses: dotactions/node/playwright@3d0b68bf384f1f49884ea691ae7a203b570618a2 # v0.2.0
@@ -65,7 +62,7 @@ jobs:
       - name: A broken version fails and the previous one comes back
         run: |
           printf 'FROM %s\nCMD ["false"]\n' "$IMAGE" | docker build -t ghcr.io/dotsem/dotminos:broken -
-          if "$RUNNER_TEMP/deploy/deploy.sh" broken 2000; then
+          if PORT=2000 scripts/deploy.sh ghcr.io/dotsem/dotminos:broken "$RUNNER_TEMP/state"; then
             echo "::error::deploy.sh accepted a container that doesn't start"
             exit 1
           fi
@@ -103,26 +100,25 @@ jobs:
       name: production
       url: https://dotminos.dotsem.be
     permissions:
-      contents: read
       packages: write # push the image to GHCR
     env:
       IMAGE: ghcr.io/dotsem/dotminos:${{ github.sha }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: image
 
       - name: Push image
+        id: push
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           docker load --input image.tar.gz
           echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE"
+          docker tag "$IMAGE" ghcr.io/dotsem/dotminos:latest
+          docker push ghcr.io/dotsem/dotminos:latest
+          echo "digest=$(docker buildx imagetools inspect "$IMAGE" --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
 
       - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
@@ -130,20 +126,17 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
-      - name: Deploy over SSH
+      # the key can't open a shell: whatever is sent here, the server only reads it as an image digest
+      - name: Ask the server to deploy
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
-          TARGET: ${{ vars.SSH_USER }}@${{ vars.SSH_HOST }}
-          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
-          PORT: ${{ vars.PORT }}
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          DIGEST: ${{ steps.push.outputs.digest }}
         run: |
           umask 077
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           # shellcheck disable=SC2029
-          ssh "$TARGET" "mkdir -p '$DEPLOY_PATH'"
-          scp docker-compose.yaml scripts/deploy.sh "$TARGET:$DEPLOY_PATH/"
-          # shellcheck disable=SC2029
-          ssh "$TARGET" "bash '$DEPLOY_PATH/deploy.sh' '$GITHUB_SHA' '$PORT'"
+          ssh "deploy-dotminos@$SSH_HOST" "$DIGEST"

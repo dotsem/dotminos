@@ -40,7 +40,7 @@ Done when:
 - Coming soon page: name, one line of text, works on a phone.
 - Show that line through Paraglide, following Translations in `AGENTS.md`: `ssr = false` and `<html lang>` in the root layout.
 - `Dockerfile` and `nginx.conf` based on GoStrategy's frontend, with the cache rules from `AGENTS.md` and a strict Content Security Policy. `docker-compose.yaml` and the deploy workflow based on world-wide-bulb.
-- The deploy job runs in a `production` environment that only `main` can use. Host, user, path and keys live in its variables and secrets.
+- The deploy job runs in a `production` environment that only `main` can use. Its key can only ask `retail-row` to start one image of this project, by digest: the server runs its own copy of `scripts/deploy.sh`.
 - Changes in `nix-config`, in a separate PR there: a deploy key in `lib/keys.nix`, that key and a free port on `retail-row`, a virtual host on `battle-bus`, and entries in the Homepage and Gatus config of `lobby`.
 - Owner: point `dotminos.dotsem.be` to the Cloudflare Tunnel, set the GHCR package to public, fill in the environment.
 
