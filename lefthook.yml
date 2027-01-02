@@ -1,5 +1,3 @@
-rc: ./scripts/hook-env.sh
-
 pre-commit:
   parallel: true
   jobs:
