@@ -23,7 +23,7 @@ Never use the name "Pips", NYT artwork, NYT copy or NYT puzzles anywhere in the 
 - `just verify` runs everything CI requires, except the container tests. Those need Docker: `just e2e-container`.
 - Port 4173 taken by another agent: set `E2E_PORT`. Never turn on `reuseExistingServer`, it can test someone else's build.
 - A failed E2E test leaves a trace and a screenshot in `test-results/`. Read those before changing code.
-- Hooks: a commit formats, lints and scans for secrets, a push also type checks and runs the unit tests. Never bypass them with `--no-verify`.
+- Hooks: a commit formats, lints and scans for secrets, a push also type checks and runs the unit tests. They load the nix shell themselves, so they also work from an editor. Never bypass them with `--no-verify`.
 - `@playwright/test` and `pnpm` match the versions in `flake.lock`. Bump them together.
 
 ## Game rules
