@@ -1,0 +1,46 @@
+name: Deploy
+description: Asks a server over Tailscale and SSH to start one image of dotminos
+
+inputs:
+  digest:
+    description: 'Image digest, sha256:<64 hex characters>'
+    required: true
+  ssh-host:
+    description: 'Server to deploy to'
+    required: true
+  ssh-known-hosts:
+    description: 'Host key of the server, in known_hosts format'
+    required: true
+  ssh-private-key:
+    description: 'Deploy key'
+    required: true
+  ts-oauth-client-id:
+    description: 'Tailscale OAuth client ID'
+    required: true
+  ts-oauth-secret:
+    description: 'Tailscale OAuth secret'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+      with:
+        oauth-client-id: ${{ inputs.ts-oauth-client-id }}
+        oauth-secret: ${{ inputs.ts-oauth-secret }}
+        tags: tag:ci
+
+    # the key can't open a shell: whatever is sent here, the server only reads it as an image digest
+    - name: Ask the server to deploy
+      shell: bash
+      env:
+        DIGEST: ${{ inputs.digest }}
+        SSH_HOST: ${{ inputs.ssh-host }}
+        SSH_KNOWN_HOSTS: ${{ inputs.ssh-known-hosts }}
+        SSH_PRIVATE_KEY: ${{ inputs.ssh-private-key }}
+      run: |
+        umask 077
+        mkdir -p ~/.ssh
+        printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+        printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+        ssh "deploy-dotminos@$SSH_HOST" "$DIGEST"

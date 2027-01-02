@@ -140,7 +140,7 @@ export default defineConfig(
 		}
 	},
 	{
-		files: ['e2e/**/*.e2e.ts'],
+		files: ['e2e/**/*.{e2e,container}.ts'],
 		rules: restrictImports(
 			[generatorIndexOnly],
 			[

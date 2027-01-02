@@ -12,6 +12,8 @@ export default defineConfig({
 	respectGitIgnore: false,
 	outputDir: path.join(root, 'test-results/screenshots'),
 	reporter: 'list',
+	// why: WebKit screenshots inject a stylesheet, which the Content Security Policy blocks
+	use: { ...base.use, bypassCSP: true },
 	projects: [
 		{ name: 'desktop', use: { ...devices['Desktop Chrome'] } },
 		{ name: 'phone', use: { ...devices['iPhone 15'] } }

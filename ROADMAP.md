@@ -40,13 +40,13 @@ Done when:
 - Coming soon page: name, one line of text, works on a phone.
 - Show that line through Paraglide, following Translations in `AGENTS.md`: `ssr = false` and `<html lang>` in the root layout.
 - `Dockerfile` and `nginx.conf` based on GoStrategy's frontend, with the cache rules from `AGENTS.md` and a strict Content Security Policy. `docker-compose.yaml` and the deploy workflow based on world-wide-bulb.
-- The deploy job runs in a `production` environment that only `main` can use. Host, user, path and keys live in its variables and secrets.
-- Changes in `nix-config`, in a separate PR there: a deploy key in `lib/keys.nix`, that key and a free port on `retail-row`, a virtual host on `battle-bus`, and entries in the Homepage and Gatus config of `lobby`.
-- Owner: point `dotminos.dotsem.be` to the Cloudflare Tunnel, set the GHCR package to public, fill in the environment.
+- A merge to `main` deploys to staging, a `v*` tag puts that same image in production. The `staging` environment only accepts `main`, `production` only `v*` tags. Each has its own key, which can only ask its server to start one image of this project, by digest.
+- Changes in `nix-config`, in a separate PR there: a deploy key per environment in `lib/keys.nix`, a `custom.server.deploys` entry on `salty-springs` and `retail-row`, two virtual hosts on `battle-bus`, and entries in the Homepage and Gatus config of `lobby`.
+- Owner: point both domains to the Cloudflare Tunnel, set the GHCR package to public, fill in both environments, and only allow the owner to create `v*` tags.
 
 Done when:
 
-- A merge to `main` puts a visible change on `https://dotminos.dotsem.be`, and it opens on the owner's phone.
+- A merge to `main` puts a visible change on `https://staging-dotminos.dotsem.be`, a `v*` tag puts it on `https://dotminos.dotsem.be`, and both open on the owner's phone.
 - A container that doesn't start fails the deploy job.
 - An E2E check against the container confirms the cache headers.
 - E2E shows Dutch text and `<html lang="nl">` in a Dutch browser, and English in an English and a French one.

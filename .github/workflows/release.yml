@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  production:
+    name: Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://dotminos.dotsem.be
+    permissions:
+      contents: read
+      packages: write # add the version tag to the image
+    env:
+      IMAGE: ghcr.io/dotsem/dotminos
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # why: CI only pushes an image for commits on main that passed every test, so this also refuses anything else
+      - name: Find the tested image of this commit
+        id: image
+        run: |
+          commit=$(git rev-parse HEAD)
+          if ! digest=$(docker buildx imagetools inspect "$IMAGE:$commit" --format '{{.Manifest.Digest}}'); then
+            echo "::error::No tested image for $commit. Tag a commit on main whose CI run is finished."
+            exit 1
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - uses: $/.github/actions/deploy
+        with:
+          digest: ${{ steps.image.outputs.digest }}
+          ssh-host: ${{ vars.SSH_HOST }}
+          ssh-known-hosts: ${{ vars.SSH_KNOWN_HOSTS }}
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ts-oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          ts-oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+
+      - name: Name the image after the version
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker buildx imagetools create --tag "$IMAGE:$GITHUB_REF_NAME" --tag "$IMAGE:latest" "$IMAGE@$DIGEST"

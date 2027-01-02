@@ -20,7 +20,7 @@ Never use the name "Pips", NYT artwork, NYT copy or NYT puzzles anywhere in the 
 - `nix develop` (or direnv) gives Node, pnpm, `just` and working browsers. Run a single command with `nix develop -c just verify`.
 - `just install` once per clone, it also installs the git hooks. `just` lists everything else.
 - While working, run only what the change touches: `just test src/lib/engine`, `just e2e --project=iphone`.
-- `just verify` runs everything CI requires.
+- `just verify` runs everything CI requires, except the container tests. Those need Docker: `just e2e-container`.
 - Port 4173 taken by another agent: set `E2E_PORT`. Never turn on `reuseExistingServer`, it can test someone else's build.
 - A failed E2E test leaves a trace and a screenshot in `test-results/`. Read those before changing code.
 - Hooks: a commit formats, lints and scans for secrets, a push also type checks and runs the unit tests. Never bypass them with `--no-verify`.
@@ -79,14 +79,17 @@ e2e/                  E2E tests and their fixtures
 
 ### Hosting
 
-- Static files in an `nginx-unprivileged` container: GitHub Actions, image on GHCR, Tailscale and SSH to `retail-row`, proxied by `battle-bus`.
+- Static files in an `nginx-unprivileged` container: GitHub Actions, image on GHCR, Tailscale and SSH to `salty-springs` (staging) and `retail-row` (production), proxied by `battle-bus`.
 - Only files under `/_app/immutable/` are cached long term. HTML, the service worker and the manifest are always revalidated, otherwise installed apps get stuck on an old version.
-- Every merge to `main` goes live. The owner's approval of the PR is the release approval.
+- CI builds the image once, runs the E2E tests against it through `docker-compose.yaml`, and on `main` deploys that same image to staging. A `v*` tag deploys the image of that commit to production, without building again. If it doesn't become healthy, `scripts/deploy.sh` puts the previous version back and the job fails.
+- The servers run `scripts/deploy.sh` and `docker-compose.yaml` in a rootless Docker of their own, from a commit pinned in the owner's `nix-config`. Don't set a `logging` driver there: the server picks one that reaches its log collection. A change to either only takes effect after the owner moves that pin, so say so in the PR.
+- The Content Security Policy has no `unsafe-inline`: its directives are in `vite.config.ts`, `frame-ancestors` is in `nginx.conf`. A violation is a console error, so every E2E test catches it. Use Svelte's `style:` directive, a `style` attribute is blocked.
+- Every merge to `main` goes to `staging-dotminos.dotsem.be`. Only the owner releases: after trying staging, by pushing a `v*` tag on that commit.
 
 ## Translations
 
 - Paraglide compiles `messages/en.json` (base) and `messages/nl.json` into `src/lib/paraglide/`. Dev, build, tests and `just check` do this themselves. Never edit or commit the generated folder.
-- No hardcoded text a user can see or hear: that includes `aria-label`, `title`, `alt` and the page description. The name "dotminos" is a brand name and stays as it is.
+- No hardcoded text a user can see or hear: that includes `aria-label`, `title` and `alt`. The name "dotminos" is a brand name and stays as it is. The title and description in `app.html` stay English, because link previews read them without running JavaScript.
 - Add, change or remove a message in both languages in the same change. A missing translation silently shows English, only `messages.test.ts` catches it.
 - Keys are flat `snake_case`, `<place>_<purpose>`, like `menu_new_puzzle`. Name what the text is for, not what it says, so the key survives a rewrite.
 - Use placeholders and plural variants, never glue sentences together: word order differs per language.

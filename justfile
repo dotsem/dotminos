@@ -88,3 +88,10 @@ coverage:
 [positional-arguments]
 e2e *args:
     pnpm test:e2e "$@"
+
+# Build the image, start it on port 2000 and run all end-to-end tests against it (needs Docker)
+[group('test')]
+e2e-container: build
+    docker build -t ghcr.io/dotsem/dotminos:local .
+    IMAGE=ghcr.io/dotsem/dotminos:local docker compose up -d --wait --wait-timeout 60
+    pnpm test:container

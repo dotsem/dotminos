@@ -1,0 +1,5 @@
+paths:
+  .github/workflows/*.yml:
+    ignore:
+      # GitHub's syntax for an action in this same repo, which actionlint takes for a missing ref
+      - 'specifying action "\$/'
