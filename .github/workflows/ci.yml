@@ -90,15 +90,15 @@ jobs:
           path: image.tar.gz
           retention-days: 1
 
-  deploy:
-    name: Deploy
+  staging:
+    name: Staging
     needs: [node, container]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
-      name: production
-      url: https://dotminos.dotsem.be
+      name: staging
+      url: https://staging-dotminos.dotsem.be
     permissions:
       packages: write # push the image to GHCR
     env:
@@ -116,27 +116,14 @@ jobs:
           docker load --input image.tar.gz
           echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE"
-          docker tag "$IMAGE" ghcr.io/dotsem/dotminos:latest
-          docker push ghcr.io/dotsem/dotminos:latest
-          echo "digest=$(docker buildx imagetools inspect "$IMAGE" --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
+          digest=$(docker buildx imagetools inspect "$IMAGE" --format '{{.Manifest.Digest}}')
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
-      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+      - uses: $/.github/actions/deploy
         with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          tags: tag:ci
-
-      # the key can't open a shell: whatever is sent here, the server only reads it as an image digest
-      - name: Ask the server to deploy
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
-          SSH_HOST: ${{ vars.SSH_HOST }}
-          DIGEST: ${{ steps.push.outputs.digest }}
-        run: |
-          umask 077
-          mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          # shellcheck disable=SC2029
-          ssh "deploy-dotminos@$SSH_HOST" "$DIGEST"
+          digest: ${{ steps.push.outputs.digest }}
+          ssh-host: ${{ vars.SSH_HOST }}
+          ssh-known-hosts: ${{ vars.SSH_KNOWN_HOSTS }}
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ts-oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          ts-oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
